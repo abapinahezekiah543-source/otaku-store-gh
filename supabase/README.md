@@ -1,0 +1,51 @@
+# Database migrations
+
+This folder contains the SQL that sets up the Otaku Store GH database. The migration
+runner (`scripts/migrate.mjs`) applies the files in `supabase/migrations/` in filename
+order and records each file it has applied, so a file only runs once.
+
+## Migration files, in the order they run
+
+1. **001_tables.sql** — Creates the main tables: `user_roles`, `profiles`, `categories`,
+   `products`, `product_variants`, `inventory`, and `product_private`. It also adds a few
+   indexes.
+2. **002_functions_and_triggers.sql** — Adds helper functions (`set_updated_at`,
+   `is_admin`, `handle_new_user`) and triggers. In particular, a new signup automatically
+   gets a profile and a `customer` role.
+3. **003_grants_and_rls.sql** — Sets grants and turns on Row Level Security (RLS). This is
+   what stops the public from reading private data and stops customers from editing
+   products or giving themselves the admin role.
+4. **004_demo_seed.sql** — Demo data only. The migrate runner skips this file unless you
+   pass `--with-seed`. It includes an "Unpublished Hoodie" that must never be visible to
+   the public.
+5. **005_storage_policies.sql** — Creates the public `product-images` storage bucket and
+   allows only admins to upload, replace, or delete images.
+
+## Your connection string
+
+Open `.env.db.local` and paste your database connection string yourself, immediately
+after `DATABASE_URL=` (no spaces or quotes needed). That file is git-ignored. Never share
+the connection string, and never put it in the app code.
+
+## Commands
+
+- `npm run db:migrate` — Applies the structure and security migrations (001–003 and 005).
+- `npm run db:migrate -- --dry-run` — Shows which files would run, without changing anything.
+- `npm run db:migrate -- --with-seed` — Also applies the demo data migration (004).
+
+The runner asks you to type `YES` before it changes anything. It never prints your
+database password.
+
+## Do not edit applied migrations
+
+Once a migration file has been applied, never edit it. The runner has already recorded it
+as done, so your edits will not run on databases that already applied it, and different
+databases will end up with different schemas. If you need a change, add a new numbered
+file instead, for example `006_add_column_to_products.sql`.
+
+## Security tests
+
+`supabase/tests/security_tests.sql` is not run by the migrate script. Open it in the
+Supabase SQL Editor and run **one test per run**. Each test is wrapped in `begin;` and
+`rollback;`, so it does not leave changes behind. Read the comment above each test to see
+the expected result.
