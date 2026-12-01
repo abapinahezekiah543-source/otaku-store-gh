@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0a0a0a;
+  --color-panel: #161616;
+  --color-crimson: #b3121f;
+  --color-silver: #c0c4cc;
+}
+
+@layer base {
+  body {
+    margin: 0;
+  }
+}
